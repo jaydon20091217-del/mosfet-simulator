@@ -1,0 +1,708 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Semiconductor Interactive Lab</title>
+
+    <link rel="stylesheet" href="./style.css">
+    <script src="./script.js" defer></script>
+</head>
+
+<body>
+
+<section id="welcomePage" class="welcome-page">
+    <div class="welcome-content">
+
+        <div class="logo">SEMICONDUCTOR INTERACTIVE LAB</div>
+
+        <h1>MOSFET 동작 원리<br>탐구 실험</h1>
+
+        <p class="welcome-description">
+            게이트·드레인 전압과 소자 구조를 조절하며
+            MOSFET의 채널 형성, 전류, 에너지 밴드 변화를
+            살펴보는 교육용 시뮬레이터입니다.
+        </p>
+
+        <div class="device-selection">
+
+            <button class="device-choice selected"
+                    id="chooseNMOS"
+                    type="button">
+                <div class="device-symbol">N</div>
+                <h2>NMOS</h2>
+                <p>전자(electron)가 주된 전하 운반자</p>
+                <span>양의 게이트 전압에서 채널 형성</span>
+            </button>
+
+            <button class="device-choice"
+                    id="choosePMOS"
+                    type="button">
+                <div class="device-symbol p-symbol">P</div>
+                <h2>PMOS</h2>
+                <p>정공(hole)이 주된 전하 운반자</p>
+                <span>음의 게이트 전압에서 채널 형성</span>
+            </button>
+
+        </div>
+
+        <button id="startLabBtn" class="primary-button" type="button">
+            실험 시작
+        </button>
+
+        <p class="welcome-note">
+            ※ 실제 소자와 다를 수 있는 단순화된 교육용 모델입니다.
+        </p>
+
+    </div>
+</section>
+
+
+<main id="labPage" class="lab-page hidden">
+
+    <header class="lab-header">
+
+        <button id="homeBtn"
+                class="icon-button"
+                type="button"
+                title="처음으로">⌂</button>
+
+        <div class="header-title">
+            <div class="logo-small">
+                SEMICONDUCTOR INTERACTIVE LAB
+            </div>
+            <h1>MOSFET 동작 원리 탐구 실험</h1>
+        </div>
+
+        <span id="deviceBadge" class="device-badge">NMOS</span>
+
+    </header>
+
+
+    <nav class="step-navigation">
+
+        <button class="step-button active" data-step="1">
+            <span class="step-number">1</span>
+            구조와 조건
+        </button>
+
+        <button class="step-button" data-step="2">
+            <span class="step-number">2</span>
+            동작 결과
+        </button>
+
+        <button class="step-button" data-step="3">
+            <span class="step-number">3</span>
+            에너지 밴드
+        </button>
+
+        <button class="step-button" data-step="4">
+            <span class="step-number">4</span>
+            원리 정리
+        </button>
+
+    </nav>
+
+
+    <!-- STEP 1 -->
+
+    <section class="lab-step active" id="step1">
+
+        <div class="section-heading">
+            <div class="step-kicker">STEP 01</div>
+            <h2>소자 구조와 실험 조건</h2>
+            <p>전압과 소자 변수를 조절해 MOSFET의 동작을 관찰하세요.</p>
+        </div>
+
+
+        <div class="layout-two-column">
+
+            <div class="panel">
+
+                <h3>소자 구조</h3>
+
+                <div id="deviceDiagram" class="device-diagram"></div>
+
+                <div class="structure-legend">
+                    <span><i class="legend-dot source-dot"></i>소스</span>
+                    <span><i class="legend-dot drain-dot"></i>드레인</span>
+                    <span><i class="legend-dot channel-dot"></i>채널</span>
+                    <span><i class="legend-dot oxide-dot"></i>산화막</span>
+                    <span><i class="legend-dot substrate-dot"></i>기판</span>
+                    <span><i class="legend-dot electron-dot"></i>전자</span>
+                    <span><i class="legend-dot hole-dot"></i>정공</span>
+                </div>
+
+                <div id="structureDescription" class="structure-description"></div>
+                <div id="structureThreshold" class="structure-threshold"></div>
+                <div id="flowStatus" class="flow-status"></div>
+
+            </div>
+
+
+            <div class="panel">
+
+                <h3>실험 변수</h3>
+
+                <div class="control-group">
+                    <label for="gateVoltage">
+                        게이트 전압 VGS
+                        <span id="gateValue" class="control-value"></span>
+                    </label>
+
+                    <input id="gateVoltage"
+                           type="range"
+                           min="-2"
+                           max="2"
+                           step="0.01"
+                           value="0">
+
+                    <div id="gateRangeLabels" class="range-labels">
+                        <span>-2 V</span>
+                        <span>+2 V</span>
+                    </div>
+
+                    <small class="control-hint">
+                        NMOS는 양의 전압, PMOS는 음의 전압에서 채널 형성에 유리합니다.
+                    </small>
+                </div>
+
+
+                <div class="control-group">
+                    <label for="drainVoltage">
+                        드레인 전압 VDS
+                        <span id="drainValue" class="control-value"></span>
+                    </label>
+
+                    <input id="drainVoltage"
+                           type="range"
+                           min="-2"
+                           max="2"
+                           step="0.01"
+                           value="0">
+
+                    <div id="drainRangeLabels" class="range-labels">
+                        <span>-2 V</span>
+                        <span>+2 V</span>
+                    </div>
+
+                    <small class="control-hint">
+                        드레인 전압의 극성에 따라 전류의 방향이 달라집니다.
+                    </small>
+                </div>
+
+
+                <div class="control-group">
+                    <label for="doping">
+                        기판 도핑 수준
+                        <span id="dopingValue" class="control-value"></span>
+                    </label>
+
+                    <input id="doping"
+                           type="range"
+                           min="1"
+                           max="10"
+                           step="1"
+                           value="5">
+
+                    <div class="range-labels">
+                        <span>낮음 · 1</span>
+                        <span>높음 · 10</span>
+                    </div>
+
+                    <small class="control-hint">
+                        상대적 도핑 설정이며 실제 농도와 직접 대응하지 않습니다.
+                    </small>
+                </div>
+
+
+                <div class="control-group">
+                    <label for="oxideThickness">
+                        산화막 두께 tox
+                        <span id="oxideValue" class="control-value"></span>
+                    </label>
+
+                    <input id="oxideThickness"
+                           type="range"
+                           min="2"
+                           max="10"
+                           step="0.5"
+                           value="5">
+
+                    <div class="range-labels">
+                        <span>얇음 · 2 nm</span>
+                        <span>두꺼움 · 10 nm</span>
+                    </div>
+
+                    <small class="control-hint">
+                        산화막 두께는 게이트와 채널 사이의 정전용량에 영향을 줍니다.
+                    </small>
+                </div>
+
+
+                <div class="control-group">
+                    <label for="channelLength">
+                        채널 길이 L
+                        <span id="channelLengthValue" class="control-value"></span>
+                    </label>
+
+                    <input id="channelLength"
+                           type="range"
+                           min="0.5"
+                           max="3"
+                           step="0.1"
+                           value="1">
+
+                    <div class="range-labels">
+                        <span>짧음 · 0.5 μm</span>
+                        <span>김 · 3.0 μm</span>
+                    </div>
+
+                    <small class="control-hint">
+                        단순 장채널 모델에서 채널 길이가 길수록 전류가 감소합니다.
+                    </small>
+                </div>
+
+
+                <button id="resetBtn"
+                        class="secondary-button"
+                        type="button">
+                    조건 초기화
+                </button>
+
+
+                <div class="control-note">
+                    <strong>실험 팁</strong>
+                    <p>
+                        한 번에 하나의 변수만 바꾸면 그 변수가
+                        MOSFET 동작에 미치는 영향을 비교하기 쉽습니다.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- STEP 2 -->
+
+    <section class="lab-step" id="step2">
+
+        <div class="section-heading">
+            <div class="step-kicker">STEP 02</div>
+            <h2>동작 결과 분석</h2>
+            <p>현재 조건에서 채널 형성과 전류가 어떻게 나타나는지 확인합니다.</p>
+        </div>
+
+
+        <div class="result-grid">
+
+            <div class="result-card">
+                <span class="result-label">동작 상태</span>
+                <strong id="operationState">-</strong>
+                <small id="operationSub">-</small>
+            </div>
+
+            <div class="result-card">
+                <span class="result-label">채널 형성</span>
+                <strong id="channelState">-</strong>
+                <small>강한 반전 채널 기준</small>
+            </div>
+
+            <div class="result-card">
+                <span class="result-label">문턱전압 VTH</span>
+                <strong id="thresholdValue">-</strong>
+                <small>현재 구조의 근사값</small>
+            </div>
+
+            <div class="result-card">
+                <span class="result-label">드레인 전류 ID</span>
+                <strong id="currentValue">-</strong>
+                <small>교육용 근사 모델 · μA</small>
+            </div>
+
+        </div>
+
+
+        <div id="resultExplanation" class="explanation-box"></div>
+
+
+        <div class="panel graph-panel">
+
+            <h3>전류–전압 특성 그래프</h3>
+
+            <p class="panel-description">
+                출력 특성은 VDS에 따른 ID, 전달 특성은 VGS에 따른 ID 변화를 보여줍니다.
+                실제 전압의 부호를 유지합니다.
+            </p>
+
+            <div class="graph-grid">
+
+                <div class="graph-card">
+                    <h4>출력 특성 (ID–VDS)</h4>
+                    <p>게이트 전압별 드레인 전류</p>
+                    <canvas id="outputGraph"></canvas>
+                    <div id="outputLegend" class="curve-legend"></div>
+                </div>
+
+                <div class="graph-card">
+                    <h4>전달 특성 (ID–VGS)</h4>
+                    <p>드레인 전압 고정 시 게이트 전압에 따른 전류</p>
+                    <canvas id="transferGraph"></canvas>
+                    <div id="transferLegend" class="curve-legend"></div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="panel graph-reading-panel">
+
+            <h3>그래프 기호 읽기</h3>
+
+            <div class="symbol-grid">
+
+                <div class="symbol-card">
+                    <strong>VGS</strong>
+                    <span>게이트–소스 전압</span>
+                    <p>채널 형성을 제어하는 전압</p>
+                </div>
+
+                <div class="symbol-card">
+                    <strong>VDS</strong>
+                    <span>드레인–소스 전압</span>
+                    <p>채널 방향 전위차를 만드는 전압</p>
+                </div>
+
+                <div class="symbol-card">
+                    <strong>ID</strong>
+                    <span>드레인 전류</span>
+                    <p>드레인에서 소스로 정의한 전류. 부호는 방향을 나타냅니다.</p>
+                </div>
+
+                <div class="symbol-card">
+                    <strong>VTH</strong>
+                    <span>문턱전압</span>
+                    <p>강한 반전 채널 형성의 기준 전압</p>
+                </div>
+
+                <div class="symbol-card">
+                    <strong>L</strong>
+                    <span>채널 길이</span>
+                    <p>소스와 드레인 사이 채널의 길이</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- STEP 3 -->
+
+    <section class="lab-step" id="step3">
+
+        <div class="section-heading">
+            <div class="step-kicker">STEP 03</div>
+            <h2>에너지 밴드 다이어그램</h2>
+            <p>게이트와 드레인 전압 및 소자 조건에 따른 에너지 밴드의 개념적 변화를 살펴봅니다.</p>
+        </div>
+
+
+        <div class="panel band-panel">
+
+            <div class="band-top-info">
+                <h3>채널 방향 에너지 밴드 (개념도)</h3>
+                <span id="bandVoltageBadge" class="voltage-badge"></span>
+            </div>
+
+
+            <div class="band-scroll">
+
+                <svg id="bandDiagram"
+                     viewBox="0 0 760 400"
+                     role="img"
+                     aria-label="MOSFET 채널 방향 에너지 밴드 개념도">
+
+                    <defs>
+                        <marker id="bandArrow"
+                                markerWidth="8"
+                                markerHeight="8"
+                                refX="6"
+                                refY="3"
+                                orient="auto">
+                            <path d="M0,0 L0,6 L6,3 z" fill="#cbd5e1"/>
+                        </marker>
+                    </defs>
+
+
+                    <rect x="85" y="55"
+                          width="590"
+                          height="285"
+                          rx="10"
+                          fill="#0b1422"/>
+
+                    <rect id="bandSourceRegion"
+                          x="100" y="55"
+                          width="100" height="285"
+                          fill="#17304c"
+                          opacity=".5"/>
+
+                    <rect id="bandChannelRegion"
+                          x="200" y="55"
+                          width="450" height="285"
+                          fill="#13243a"
+                          opacity=".5"/>
+
+
+                    <text id="bandSourceText"
+                          x="150" y="80"
+                          class="band-region">SOURCE</text>
+
+                    <text id="bandChannelText"
+                          x="425" y="80"
+                          class="band-region">CHANNEL</text>
+
+                    <text id="bandDrainText"
+                          x="625" y="80"
+                          class="band-region">DRAIN</text>
+
+
+                    <line x1="85" y1="340"
+                          x2="675" y2="340"
+                          stroke="#64748b"/>
+
+                    <line x1="85" y1="55"
+                          x2="85" y2="340"
+                          stroke="#64748b"/>
+
+
+                    <text x="35" y="200"
+                          class="axis-label"
+                          transform="rotate(-90 35 200)">
+                        Energy (eV)
+                    </text>
+
+                    <text x="370" y="375"
+                          class="axis-label">
+                        Channel direction (x)
+                    </text>
+
+
+                    <path id="ecPath"
+                          fill="none"
+                          stroke="#60a5fa"
+                          stroke-width="4"/>
+
+                    <path id="eiPath"
+                          fill="none"
+                          stroke="#fbbf24"
+                          stroke-width="3"/>
+
+                    <path id="evPath"
+                          fill="none"
+                          stroke="#f472b6"
+                          stroke-width="4"/>
+
+                    <path id="quasiFermiPath"
+                          fill="none"
+                          stroke="#f8fafc"
+                          stroke-width="2"
+                          stroke-dasharray="7 5"/>
+
+
+                    <text id="ecLabel"
+                          x="690" y="120"
+                          class="band-label ec-label">EC</text>
+
+                    <text id="eiLabel"
+                          x="690" y="200"
+                          class="band-label ei-label">Ei</text>
+
+                    <text id="evLabel"
+                          x="690" y="280"
+                          class="band-label ev-label">EV</text>
+
+                    <text id="efLabel"
+                          x="690" y="160"
+                          class="band-label ef-label">EF</text>
+
+
+                    <line id="bandVdsArrow"
+                          x1="250" y1="320"
+                          x2="600" y2="320"
+                          stroke="#cbd5e1"
+                          marker-end="url(#bandArrow)"/>
+
+                </svg>
+
+            </div>
+
+
+            <!-- NEW: band symbol legend -->
+
+            <div id="bandSymbolLegend" class="band-symbol-legend">
+
+                <div class="band-symbol-item">
+                    <strong>EC</strong>
+                    <span>전도대 하단</span>
+                </div>
+
+                <div class="band-symbol-item">
+                    <strong>EV</strong>
+                    <span>가전자대 상단</span>
+                </div>
+
+                <div class="band-symbol-item">
+                    <strong>Ei</strong>
+                    <span>고유 페르미 준위</span>
+                </div>
+
+                <div class="band-symbol-item">
+                    <strong>EF</strong>
+                    <span>페르미 준위</span>
+                </div>
+
+            </div>
+
+
+            <div id="bandCaption" class="band-caption"></div>
+            <div id="bandCarrierNote" class="band-carrier-note"></div>
+
+        </div>
+
+
+        <div class="info-banner">
+            <strong>해석할 때 주의할 점</strong>
+            <p>
+                이 그림은 전압과 구조 변수에 따른 경향을 설명하기 위한 개념도입니다.
+                실제 에너지 밴드와 전위 분포는 푸아송 방정식 및
+                반도체 방정식을 풀어야 정확히 구할 수 있습니다.
+            </p>
+        </div>
+
+    </section>
+
+
+    <!-- STEP 4 -->
+
+    <section class="lab-step" id="step4">
+
+        <div class="section-heading">
+            <div class="step-kicker">STEP 04</div>
+            <h2>동작 원리 정리</h2>
+            <p>현재 조건을 바탕으로 MOSFET의 작동 과정을 단계별로 정리합니다.</p>
+        </div>
+
+
+        <div class="panel">
+            <h3>현재 설정에 따른 작동 과정</h3>
+
+            <div class="process-list">
+
+                <article class="process-card">
+                    <div class="process-number">1</div>
+                    <div>
+                        <h4 id="process1Title"></h4>
+                        <p id="process1"></p>
+                    </div>
+                </article>
+
+                <article class="process-card">
+                    <div class="process-number">2</div>
+                    <div>
+                        <h4 id="process2Title"></h4>
+                        <p id="process2"></p>
+                    </div>
+                </article>
+
+                <article class="process-card">
+                    <div class="process-number">3</div>
+                    <div>
+                        <h4 id="process3Title"></h4>
+                        <p id="process3"></p>
+                    </div>
+                </article>
+
+                <article class="process-card">
+                    <div class="process-number">4</div>
+                    <div>
+                        <h4 id="process4Title"></h4>
+                        <p id="process4"></p>
+                    </div>
+                </article>
+
+                <article class="process-card">
+                    <div class="process-number">5</div>
+                    <div>
+                        <h4 id="process5Title"></h4>
+                        <p id="process5"></p>
+                    </div>
+                </article>
+
+            </div>
+
+        </div>
+
+
+        <div id="principleSummary" class="principle-summary"></div>
+
+
+        <div class="panel">
+            <h3>NMOS와 PMOS 비교</h3>
+
+            <div class="comparison-grid">
+
+                <div class="comparison-card nmos-comparison">
+                    <h4>NMOS</h4>
+                    <ul>
+                        <li>전자가 주된 전하 운반자</li>
+                        <li>양의 게이트 전압으로 채널 형성</li>
+                        <li>일반적인 동작에서 양의 VDS</li>
+                    </ul>
+                </div>
+
+                <div class="comparison-card pmos-comparison">
+                    <h4>PMOS</h4>
+                    <ul>
+                        <li>정공이 주된 전하 운반자</li>
+                        <li>음의 게이트 전압으로 채널 형성</li>
+                        <li>일반적인 동작에서 음의 VDS</li>
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <footer class="page-controls">
+
+        <button id="prevStepBtn"
+                class="secondary-button"
+                type="button">
+            ← 이전 단계
+        </button>
+
+        <span id="pageCount" class="page-count">1 / 4</span>
+
+        <button id="nextStepBtn"
+                class="primary-button"
+                type="button">
+            다음 단계 →
+        </button>
+
+    </footer>
+
+</main>
+
+</body>
+</html>
